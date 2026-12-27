@@ -44,7 +44,11 @@ reg cpu_rd;
 
 // Behavioral
 always @(posedge sysclk or posedge sysrst) begin
-	cpu_reset <= sysrst;
+	if (sysrst) begin
+		cpu_reset <= 1'b1;
+	end else begin
+		cpu_reset <= 1'b0;
+	end
 end
 
 always @(posedge sysclk) begin

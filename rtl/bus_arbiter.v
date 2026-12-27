@@ -52,7 +52,11 @@ reg [1:0] datstb_sync;
 
 // Behavioral
 always @(posedge sysclk or posedge sysrst) begin
-	arb_en <= ~sysrst;
+	if (sysrst) begin
+		arb_en <= 1'b0;
+	end else begin
+		arb_en <= 1'b1;
+	end
 end
 
 always @(posedge sysclk) begin
