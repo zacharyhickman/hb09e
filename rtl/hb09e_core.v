@@ -173,6 +173,9 @@ wire cfg_cs;
 wire [20:14] page_addr_a;
 wire [20:14] page_addr_b;
 wire [20:14] page_addr_c;
+wire wr_protect_a;
+wire wr_protect_b;
+wire wr_protect_c;
 
 // Instances
 bus_arbiter bus_arbiter_inst (
@@ -247,6 +250,10 @@ addr_decode addr_decode_inst (
 	.page_addr_a(page_addr_a), // input 
 	.page_addr_b(page_addr_b), // input 
 	.page_addr_c(page_addr_c), // input 
+	.wr_protect_a(wr_protect_a), // input
+	.wr_protect_b(wr_protect_b), // input
+	.wr_protect_c(wr_protect_c), // input
+	.cpu_r_w_n(cpu_r_w_n), // input
 	.cpu_addr(cpu_addr), // input
 	.cpu_state_run(cpu_state_run), // input
 	.cpu_state_int_rst(cpu_state_int_rst), // input
@@ -272,7 +279,10 @@ config_perif config_perif_inst (
 	.data({d7, d6, d5, d4, d3, d2, d1, d0}), // inout
 	.page_addr_a(page_addr_a), // output
 	.page_addr_b(page_addr_b), // output
-	.page_addr_c(page_addr_c) // output
+	.page_addr_c(page_addr_c), // output
+	.wr_protect_a(wr_protect_a), // output
+	.wr_protect_b(wr_protect_b), // output
+	.wr_protect_c(wr_protect_c) // output
 );
 
 // Assignments

@@ -9,7 +9,10 @@ module config_perif (
 	data,
 	page_addr_a,
 	page_addr_b,
-	page_addr_c
+	page_addr_c,
+	wr_protect_a,
+	wr_protect_b,
+	wr_protect_c
 );
 
 // Inputs
@@ -25,6 +28,9 @@ input cpu_a1;
 output [20:14] page_addr_a;
 output [20:14] page_addr_b;
 output [20:14] page_addr_c;
+output wr_protect_a;
+output wr_protect_b;
+output wr_protect_c;
 
 // Bidis
 inout [7:0] data;
@@ -35,6 +41,9 @@ inout [7:0] data;
 reg [20:14] page_addr_a;
 reg [20:14] page_addr_b;
 reg [20:14] page_addr_c;
+reg wr_protect_a;
+reg wr_protect_b;
+reg wr_protect_c;
 reg [7:0] data_rd;
 
 // Behavioral
@@ -43,17 +52,27 @@ always @(posedge sysclk or posedge sysrst) begin
 		page_addr_a <= 7'd0;
 		page_addr_b <= 7'd0;
 		page_addr_c <= 7'd0;
+		wr_protect_a <= 1'b0;
+		wr_protect_b <= 1'b0;
+		wr_protect_c <= 1'b0;
 	end else begin
 		if (wr & cfg_cs) begin
 			case ({cpu_a1, cpu_a0})
-				2'd0:
-					{page_addr_a} = {data[6:0]};
-				2'd1:
-					{page_addr_b} = {data[6:0]};
-				2'd2:
-					{page_addr_c} = {data[6:0]};
-				default:
+				2'd0: begin
+					page_addr_a = {data[6:0]};
+					wr_protect_a = data[7];
+				end
+				2'd1: begin
+					page_addr_b = {data[6:0]};
+					wr_protect_b = data[7];
+				end
+				2'd2: begin
+					page_addr_c = {data[6:0]};
+					wr_protect_c = data[7];
+				end
+				default: begin
 					; // no-op
+				end
 			endcase
 		end
 	end
@@ -62,11 +81,11 @@ end
 always @(*) begin
 	case ({cpu_a1, cpu_a0})
 		2'd0:
-			data_rd = {1'b0, page_addr_a};
+			data_rd = {wr_protect_a, page_addr_a};
 		2'd1:
-			data_rd = {1'b0, page_addr_b};
+			data_rd = {wr_protect_b, page_addr_b};
 		2'd2:
-			data_rd = {1'b0, page_addr_c};
+			data_rd = {wr_protect_c, page_addr_c};
 		default:
 			data_rd = 8'd0;		
 	endcase

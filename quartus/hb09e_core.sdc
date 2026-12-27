@@ -1,4 +1,5 @@
-set_units -time ns -capacitance pF -resistance Kohm -voltage V -current mA -power mW
+#set_units -time ns -capacitance pF -resistance Kohm -voltage V -current mA -power mW
+set_time_format -unit ns -decimal_places 3
 
 create_clock -name sysclk -period 62.5 [get_ports sysclk]
 
@@ -17,11 +18,11 @@ set_max_delay -from [get_ports {cpu_a* cpu_ba cpu_bs}] -to [get_ports {pia_cs_n 
 # 500 - 110 - 40 - 250 = 100
 set_max_delay -from [get_ports {cpu_a* cpu_ba cpu_bs}] -to [get_ports {rom_cs_n}] 100
 
-# CPU addr and bus state to ram chip select
+# CPU addr, R/~W, and bus state to ram chip select
 # 70ns t_CO access time
 # 70ns t_AA addr to valid data
 # 500 - 110 - 40 - 70 = 280
-set_max_delay -from [get_ports {cpu_a* cpu_ba cpu_bs}] -to [get_ports {ram_cs_n}] 280
+set_max_delay -from [get_ports {cpu_r_w_n cpu_a* cpu_ba cpu_bs}] -to [get_ports {ram_cs_n}] 280
 
 # CPU addr and bus state to external address
 # 375ns E falling edge to ADRSTB

@@ -1,8 +1,12 @@
 module addr_decode (
+	wr_protect_a,
+	wr_protect_b,
+	wr_protect_c,
 	page_addr_a,
 	page_addr_b,
 	page_addr_c,
 	cpu_addr,
+	cpu_r_w_n,
 	cpu_state_run,
 	cpu_state_int_rst,
 	acia_cs,
@@ -17,12 +21,16 @@ module addr_decode (
 );
 
 // Inputs
+input wr_protect_a;
+input wr_protect_b;
+input wr_protect_c;
 input [20:14] page_addr_a;
 input [20:14] page_addr_b;
 input [20:14] page_addr_c;
 input [15:0] cpu_addr;
 input cpu_state_run;
 input cpu_state_int_rst;
+input cpu_r_w_n;
 
 // Outputs
 output acia_cs;
@@ -62,16 +70,16 @@ always @(*) begin
 
 	if (cpu_state_run | cpu_state_int_rst) begin
 		if (cpu_addr >= 16'h0000 && cpu_addr <= 16'h3FFF) begin
-			ram_cs = ~page_addr_a[20];
-			ste_mem_en = page_addr_a[20];
+			ram_cs = ~page_addr_a[20] & (cpu_r_w_n | ~wr_protect_a);
+			ste_mem_en = page_addr_a[20] & (cpu_r_w_n | ~wr_protect_a);
 			ext_addr = page_addr_a[19:14];
 		end else if (cpu_addr >= 16'h4000 && cpu_addr <= 16'h7FFF) begin
-			ram_cs = ~page_addr_b[20];
-			ste_mem_en = page_addr_b[20];
+			ram_cs = ~page_addr_b[20] & (cpu_r_w_n | ~wr_protect_b);
+			ste_mem_en = page_addr_b[20] & (cpu_r_w_n | ~wr_protect_b);
 			ext_addr = page_addr_b[19:14];
 		end else if (cpu_addr >= 16'h8000 && cpu_addr <= 16'hBFFF) begin
-			ram_cs = ~page_addr_c[20];
-			ste_mem_en = page_addr_c[20];
+			ram_cs = ~page_addr_c[20] & (cpu_r_w_n | ~wr_protect_c);
+			ste_mem_en = page_addr_c[20] & (cpu_r_w_n | ~wr_protect_c);
 			ext_addr = page_addr_c[19:14];
 		end else if (cpu_addr >= 16'hC000 && cpu_addr <= 16'hDDFF) begin
 			ram_cs = 1'b1; // 8KB - 512B
