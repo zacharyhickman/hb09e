@@ -13,18 +13,18 @@ create_clock -name sysclk -period 62.5 [get_ports sysclk]
 # 250 - 40 - 110 - 25 = 75ns
 set_max_delay -from [get_ports {cpu_a* cpu_ba cpu_bs}] -to [get_ports {pia_cs_n tmr_cs_n acia_cs_n}] 75
 
-# CPU address and bus state to rom chip select
+# CPU address, R/~W, and bus state to rom chip select
 # 250ns t_CE access time
 # 500 - 110 - 40 - 250 = 100
-set_max_delay -from [get_ports {cpu_a* cpu_ba cpu_bs}] -to [get_ports {rom_cs_n}] 100
+set_max_delay -from [get_ports {cpu_r_w_n cpu_a* cpu_ba cpu_bs}] -to [get_ports {rom_cs_n}] 100
 
-# CPU addr, R/~W, and bus state to ram chip select
+# CPU address, R/~W, and bus state to ram chip select
 # 70ns t_CO access time
 # 70ns t_AA addr to valid data
 # 500 - 110 - 40 - 70 = 280
 set_max_delay -from [get_ports {cpu_r_w_n cpu_a* cpu_ba cpu_bs}] -to [get_ports {ram_cs_n}] 280
 
-# CPU addr and bus state to external address
+# CPU address and bus state to external address
 # 375ns E falling edge to ADRSTB
 # 4.5ns t_C01 EPM7128 GCLK to out delay
 # 12ns worst case 74LS245 prop delay
@@ -32,7 +32,7 @@ set_max_delay -from [get_ports {cpu_r_w_n cpu_a* cpu_ba cpu_bs}] -to [get_ports 
 # 375 - 4.5 - 110 - 25 - 4.5 - 12 - 35 = 184
 set_max_delay -from [get_ports {cpu_a* cpu_ba cpu_bs}] -to [get_ports {ext_a*}] 184
 
-# CPU addr and R/~W to STE control signals
+# CPU address and R/~W to STE control signals
 set_max_delay -from [get_ports {cpu_a* cpu_r_w_n}] -to [get_ports {cm1 cm0 ste_r_w_n}] 184
 
 # CPU R/~W and bus access to wr

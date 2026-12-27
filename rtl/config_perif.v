@@ -12,7 +12,8 @@ module config_perif (
 	page_addr_c,
 	wr_protect_a,
 	wr_protect_b,
-	wr_protect_c
+	wr_protect_c,
+	rom_shadow
 );
 
 // Inputs
@@ -31,6 +32,7 @@ output [20:14] page_addr_c;
 output wr_protect_a;
 output wr_protect_b;
 output wr_protect_c;
+output rom_shadow;
 
 // Bidis
 inout [7:0] data;
@@ -44,6 +46,7 @@ reg [20:14] page_addr_c;
 reg wr_protect_a;
 reg wr_protect_b;
 reg wr_protect_c;
+reg rom_shadow;
 reg [7:0] data_rd;
 
 // Behavioral
@@ -55,6 +58,7 @@ always @(posedge sysclk or posedge sysrst) begin
 		wr_protect_a <= 1'b0;
 		wr_protect_b <= 1'b0;
 		wr_protect_c <= 1'b0;
+		rom_shadow <= 1'b0;
 	end else begin
 		if (wr & cfg_cs) begin
 			case ({cpu_a1, cpu_a0})
@@ -70,8 +74,8 @@ always @(posedge sysclk or posedge sysrst) begin
 					page_addr_c = {data[6:0]};
 					wr_protect_c = data[7];
 				end
-				default: begin
-					; // no-op
+				2'd3: begin
+					rom_shadow = data[0];
 				end
 			endcase
 		end
@@ -86,8 +90,8 @@ always @(*) begin
 			data_rd = {wr_protect_b, page_addr_b};
 		2'd2:
 			data_rd = {wr_protect_c, page_addr_c};
-		default:
-			data_rd = 8'd0;		
+		2'd3:
+			data_rd = {7'd0, rom_shadow};
 	endcase
 end
 

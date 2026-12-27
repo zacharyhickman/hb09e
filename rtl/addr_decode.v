@@ -5,6 +5,7 @@ module addr_decode (
 	page_addr_a,
 	page_addr_b,
 	page_addr_c,
+	rom_shadow,
 	cpu_addr,
 	cpu_r_w_n,
 	cpu_state_run,
@@ -27,6 +28,7 @@ input wr_protect_c;
 input [20:14] page_addr_a;
 input [20:14] page_addr_b;
 input [20:14] page_addr_c;
+input rom_shadow;
 input [15:0] cpu_addr;
 input cpu_state_run;
 input cpu_state_int_rst;
@@ -95,7 +97,10 @@ always @(*) begin
 		end else if (cpu_addr >= 16'hE000 && cpu_addr <= 16'hEFFF) begin
 			ste_io_en = 1'b1; // 4KB
 		end else if (cpu_addr >= 16'hF000 && cpu_addr <= 16'hFFFF) begin
-			rom_cs = 1'b1; // 4KB
+			// 4KB
+			rom_cs = cpu_r_w_n & ~rom_shadow;
+			ram_cs = ~cpu_r_w_n | rom_shadow;
+			ext_addr = 6'b011111;
 		end
 	end
 end

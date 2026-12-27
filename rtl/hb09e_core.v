@@ -176,6 +176,7 @@ wire [20:14] page_addr_c;
 wire wr_protect_a;
 wire wr_protect_b;
 wire wr_protect_c;
+wire rom_shadow;
 
 // Instances
 bus_arbiter bus_arbiter_inst (
@@ -253,6 +254,7 @@ addr_decode addr_decode_inst (
 	.wr_protect_a(wr_protect_a), // input
 	.wr_protect_b(wr_protect_b), // input
 	.wr_protect_c(wr_protect_c), // input
+	.rom_shadow(rom_shadow), // input
 	.cpu_r_w_n(cpu_r_w_n), // input
 	.cpu_addr(cpu_addr), // input
 	.cpu_state_run(cpu_state_run), // input
@@ -282,7 +284,8 @@ config_perif config_perif_inst (
 	.page_addr_c(page_addr_c), // output
 	.wr_protect_a(wr_protect_a), // output
 	.wr_protect_b(wr_protect_b), // output
-	.wr_protect_c(wr_protect_c) // output
+	.wr_protect_c(wr_protect_c), // output
+	.rom_shadow(rom_shadow) // output
 );
 
 // Assignments
