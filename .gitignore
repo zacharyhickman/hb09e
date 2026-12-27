@@ -1,0 +1,10 @@
+# Swap
+*.swp
+*.swo
+*.swn
+*~
+
+# Quartus outputs
+quartus/db/
+quartus/incremental_db/ 
+quartus/out/

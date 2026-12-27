@@ -63,17 +63,6 @@ module hb09e_core (
 	wr_n // pin 65
 );
 
-
-// Bi-dirs
-inout d0;
-inout d1;
-inout d2;
-inout d3;
-inout d4;
-inout d5;
-inout d6;
-inout d7;
-
 // Inputs
 input cpu_avma;
 input cpu_ba;
@@ -129,6 +118,16 @@ output ste_r_w_n;
 output tfrerr_out_n;
 output tmr_cs_n;
 output wr_n;
+
+// Bi-dirs
+inout d0;
+inout d1;
+inout d2;
+inout d3;
+inout d4;
+inout d5;
+inout d6;
+inout d7;
 
 // Wires
 wire [15:0] cpu_addr;
