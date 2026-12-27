@@ -58,6 +58,7 @@ wire tfrerr_out;
 // Regs
 reg stretch_e;
 reg ste_be;
+reg ste_be_dly;
 reg adrstb;
 reg datstb_out;
 reg bus_err;
@@ -74,6 +75,7 @@ always @(posedge sysclk) begin
 	if (quadrature_start & ~stretch_e) begin
 		stretch_e <= 1'b0;
 		ste_be <= 1'b0;
+		ste_be_dly <= 1'b0;
 		adrstb <= 1'b0;
 		datstb_out <= 1'b0;
 	end else begin
@@ -84,7 +86,10 @@ always @(posedge sysclk) begin
 		end
 
 		ste_be <= (ste_be | start) & ~cpu_state_bus_halt;
-		adrstb <= ste_be;
+		// Setup issue on address to ADRSTB; need greater than 35ns so delay it a sysclk
+		// cycle (62.5ns).
+		ste_be_dly <= ste_be;
+		adrstb <= ste_be_dly;
 		datstb_out <= ste_be & adrstb & (cpu_r_w_n | ~clk_q);
 	end
 
