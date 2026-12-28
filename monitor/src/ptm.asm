@@ -30,7 +30,7 @@ ptm_init:
 						lda		#$00
 						sta		PTM_T3_MSB			; Dual 8b count M=0
 						lda		#$02
-						sta		PTM_T3_MSB			; Dual 8b count L=2
+						sta		PTM_T3_LSB			; Dual 8b count L=2
 
 						rts
 
