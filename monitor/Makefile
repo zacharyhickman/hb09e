@@ -14,7 +14,7 @@ EXP := $(TARGET).exp
 
 ASMFLAGS := -9 -v
 
-PROGDEV := AM2732ADC
+PROGDEV := AM2732A
 
 .PHONY: all clean flash hex
 
