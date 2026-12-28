@@ -25,10 +25,11 @@ $(BIN) $(LST)&: $(SRCS) $(INCS)
 	cd src && $(ASM) $(ASMFLAGS) --bin -o ../build/$(BIN) -l ../build/$(LST) -s ../build/$(SYM) -E ../build/$(EXP) $(ENTRY)
 
 hex: $(SRCS) $(INCS)
-	cd src && $(ASM) $(ASMFLAGS) --hex -o build/$(HEX) $(ENTRY)
+	mkdir -p build
+	cd src && $(ASM) $(ASMFLAGS) --hex -o ../build/$(HEX) $(ENTRY)
 
 flash: $(BIN)
 	minipro -p $(PROGDEV) -s -w build/$(BIN)
 
 clean:
-	rm -f build/$(BIN) build/$(HEX) build/$(LST) build/$(SYM)
+	rm -f build/$(BIN) build/$(HEX) build/$(LST) build/$(SYM) build/$(EXP)

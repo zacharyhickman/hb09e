@@ -10,14 +10,13 @@
 ;   T2 = buzzer (masked for now)
 ;   T3 = 16x 9600 baud clk (3,686,400 / 8 / 3 = 153,600)
 ptm_init:
-						lda		#%00000001			
+						lda		#%00000011			
 						sta		PTM_CTRL_2			; Out mask, int mask, cont.  
 													; op mode /w no int, 16b     
-													; count, ext. clk, sel cr1
-
+													; count, E clk, sel cr1
 						sta		PTM_CTRL_1_OR_3		; Out mask, int mask, cont.  
 													; op mode /w no int, 16b     
-													; count, ext. clk, reset
+													; count, E clk, reset
 						lda		#%00000010
 						sta		PTM_CTRL_2			; Out mask, int mask, cont.  
 													; op mode /w no int, 16b     
@@ -26,11 +25,17 @@ ptm_init:
 						sta		PTM_CTRL_1_OR_3		; Out en, int mask, cont.
 													; op mode /w no int, dual 
 													; 8b count, ext. clk, div8
-						
 						lda		#$00
 						sta		PTM_T3_MSB			; Dual 8b count M=0
 						lda		#$02
 						sta		PTM_T3_LSB			; Dual 8b count L=2
-
+						lda		#%00000011
+						sta		PTM_CTRL_2			; Out mask, int mask, cont.  
+													; op mode /w no int, 16b
+													; count, E clk, sel cr1
+						lda		#%00000010
+						sta		PTM_CTRL_1_OR_3		; Out mask, int mask, cont.  
+													; op mode /w no int, 16b     
+													; count, E clk, run
 						rts
 
