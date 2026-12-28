@@ -1,0 +1,341 @@
+                      ; ##############################################################################
+                      ; File: main.asm
+                      ; Desc: ROM monitor for hb09e.
+                      ; ##############################################################################
+                      
+0000                                                                  include "memory.inc"
+                      ; ##############################################################################
+                      ; File: memory.inc
+                      ; Desc: Memory map for hb09e.
+                      ; ##############################################################################
+                      
+                                                                      if              !__MEMORY_INC__
+                      __MEMORY_INC__                  equ     1
+                      
+                      ; Dynamic page A
+                      PAGE_A_START                    equ             $0000
+                      PAGE_A_SIZE                             equ             $4000
+                      PAGE_A_END                              equ             PAGE_A_START + PAGE_A_SIZE
+                      
+                      ; Dynamic page B
+                      PAGE_B_START                    equ             $4000
+                      PAGE_B_SIZE                             equ             $4000
+                      PAGE_B_END                              equ             PAGE_B_START + PAGE_B_SIZE
+                      
+                      ; Dynamic page C
+                      PAGE_C_START                    equ             $8000
+                      PAGE_C_SIZE                             equ             $4000
+                      PAGE_C_END                              equ             PAGE_C_START + PAGE_C_SIZE
+                      
+                      ; Fixed ram
+                      SYSRAM_START                    equ             $C000
+                      SYSRAM_SIZE                             equ             $1E00
+                      SYSRAM_END                              equ             RAM_START + RAM_SIZE
+                      
+                      ; On-board device space
+                      DEV_IO_START                    equ             $DE00
+                      DEV_IO_SIZE                             equ             $0200
+                      DEV_IO_END                              equ             DEV_IO_START + DEV_IO_SIZE
+                      
+                      ; STE I/O space
+                      STE_IO_START                    equ             $E000
+                      STE_IO_SIZE                             equ             $1000
+                      STE_IO_END                              equ             STE_IO_START + STE_IO_SIZE
+                      
+                      ; Fixed read-only rom, write-only ram
+                      ROM_RAM_START                   equ             $F000
+                      ROM_RAM_SIZE                    equ             $1000
+                      ROM_RAM_END                             equ             ROM_RAM_START + ROM_RAM_SIZE
+                      
+                                                                      endif                                   ; __MEMORY_INC__ 
+                                                                      
+C000                                                                  org             SYSRAM_START    
+C000                                                                  include "sysram.asm"
+                      ; ##############################################################################
+                      ; File: sysram.asm
+                      ; Desc: Fixed system ram implementation
+                      ; ##############################################################################
+                      
+C000                                                                  include "sysram.inc"
+                      ; ##############################################################################
+                      ; File: sysram.inc
+                      ; Desc: Fixed system ram addresses and consts
+                      ; ##############################################################################
+                      
+                                                                      if              !__SYSRAM_INC__
+                      __SYSRAM_INC__                  equ     1
+                      
+                      ; ##############################################################################
+                      ; Addresses
+                      ; ##############################################################################
+                      
+                      ; ##############################################################################
+                      ; Consts
+                      ; ##############################################################################
+                      
+                      SYSRAM_STACK_SIZE               equ             512
+                      
+                                                                      endif                                   ; __SYSRAM_INC__
+                      
+C000                                                                  rmb             SYSRAM_STACK_SIZE
+C200                  sysram_ss_top:
+C200                                                                  rmb             SYSRAM_STACK_SIZE
+C400                  sysram_us_top:
+                      
+F000                                                                  org             ROM_RAM_START
+F000                                                                  include "ptm.asm"
+                      ; ##############################################################################
+                      ; File: ptm.asm
+                      ; Desc: Programmable timer module implementation
+                      ; ##############################################################################
+                      
+F000                                                                  include "ptm.inc"
+                      ; ##############################################################################
+                      ; File: ptm.inc
+                      ; Desc: Programmable timer module addresses and consts
+                      ; ##############################################################################
+                      
+                                                                      if              !__PTM_INC__
+                      __PTM_INC__                             equ     1
+                      
+                      ; ##############################################################################
+                      ; Addresses
+                      ; ##############################################################################
+                      
+                      PTM_CTRL_1_OR_3                 equ             $DE80           
+                      PTM_CTRL_2                              equ             $DE81           
+                      PTM_T1_MSB                              equ             $DE82
+                      PTM_T1_LSB                              equ             $DE83
+                      PTM_T2_MSB                              equ             $DE84
+                      PTM_T2_LSB                              equ             $DE85
+                      PTM_T3_MSB                              equ             $DE86
+                      PTM_T3_LSB                              equ             $DE87
+                      
+                      PTM_STAT                                equ             $DE81
+                      PTM_T1_CNT                              equ             $DE82           
+                      PTM_T2_CNT                              equ             $DE84
+                      PTM_T3_CNT                              equ             $DE86
+                      
+                      ; ##############################################################################
+                      ; Constants
+                      ; ##############################################################################
+                      
+                                                                      endif                                   ; __PTM_INC__
+                      
+                      ; Initializes the PTM; timer assignments:
+                      ;   T1 = periodic interrupt (masked for now)
+                      ;   T2 = buzzer (masked for now)
+                      ;   T3 = 16x 9600 baud clk (3,686,400 / 8 / 3 = 153,600)
+F000                  ptm_init:
+F000 8601                                                             lda             #%00000001                      
+F002 B7DE81                                                           sta             PTM_CTRL_2                      ; Out mask, int mask, cont.  
+                                                                                                                              ; op mode /w no int, 16b     
+                                                                                                                              ; count, ext. clk, sel cr1
+                      
+F005 B7DE80                                                           sta             PTM_CTRL_1_OR_3         ; Out mask, int mask, cont.  
+                                                                                                                              ; op mode /w no int, 16b     
+                                                                                                                              ; count, ext. clk, reset
+F008 8602                                                             lda             #%00000010
+F00A B7DE81                                                           sta             PTM_CTRL_2                      ; Out mask, int mask, cont.  
+                                                                                                                              ; op mode /w no int, 16b     
+                                                                                                                              ; count, E clk, sel cr3
+F00D 8685                                                             lda             #%10000101      
+F00F B7DE80                                                           sta             PTM_CTRL_1_OR_3         ; Out en, int mask, cont.
+                                                                                                                              ; op mode /w no int, dual 
+                                                                                                                              ; 8b count, ext. clk, div8
+                                                                      
+F012 8600                                                             lda             #$00
+F014 B7DE86                                                           sta             PTM_T3_MSB                      ; Dual 8b count M=0
+F017 8602                                                             lda             #$02
+F019 B7DE86                                                           sta             PTM_T3_MSB                      ; Dual 8b count L=2
+                      
+F01C 39                                                               rts
+                      
+F01D                                                                  include "acia.asm"
+                      ; ##############################################################################
+                      ; File: acia.asm
+                      ; Desc: Asynch. communications interface adapter implementation
+                      ; ##############################################################################
+                      
+F01D                                                                  include "acia.inc"
+                      ; ##############################################################################
+                      ; File: acia.inc
+                      ; Desc: Asynch. communications interface adapter addresses and consts
+                      ; ##############################################################################
+                      
+                                                                      if              !__ACIA_INC__
+                      __ACIA_INC__                    equ     1
+                      
+                      ; ##############################################################################
+                      ; Addresses
+                      ; ##############################################################################
+                      
+                      ACIA_CTRL                               equ             $DF00
+                      ACIA_STAT                               equ             $DF00
+                      ACIA_TXDR                               equ             $DF01
+                      ACIA_RXDR                               equ             $DF01
+                      
+                      ; ##############################################################################
+                      ; Constants
+                      ; ##############################################################################
+                      
+                                                                      endif                                   ; __ACIA_INC__
+                      
+F01D                  acia_init:
+F01D 39                                                               rts
+                      
+F01E                                                                  include "pia.asm"
+                      ; ##############################################################################
+                      ; File: pia.asm
+                      ; Desc: Parallel interface adapter implementation
+                      ; ##############################################################################
+                      
+F01E                                                                  include "pia.inc"
+                      ; ##############################################################################
+                      ; File: pia.inc
+                      ; Desc: Parallel interface adapter addresses and consts
+                      ; ##############################################################################
+                      
+                                                                      if              !__PIA_INC__
+                      __PIA_INC__                             equ     1
+                      
+                      ; ##############################################################################
+                      ; Addresses
+                      ; ##############################################################################
+                      
+                      PIA_DATA_A                              equ             $DE00                   ; Port A PIA_CTRL_REG_SEL = 1
+                      PIA_DDR_A                               equ             $DE00                   ; Port A PIA_CTRL_REG_SEL = 0
+                      PIA_CTRL_A                              equ             $DE01
+                      PIA_DATA_B                              equ             $DE02                   ; Port B PIA_CTRL_REG_SEL = 1
+                      PIA_DDR_B                               equ             $DE02                   ; Port B PIA_CTRL_REG_SEL = 0
+                      PIA_CTRL_B                              equ             $DE03
+                      
+                      ; ##############################################################################
+                      ; Consts
+                      ; ##############################################################################
+                      
+                                                                      endif                                   ; __PIA_INC__
+                      
+F01E                  pia_init:
+F01E 39                                                               rts
+                      
+F01F                                                                  include "mmucfg.asm"
+                      ; ##############################################################################
+                      ; File: mmucfg.asm
+                      ; Desc: Memory management unit and cfg module implementation
+                      ; ##############################################################################
+                                                                      
+F01F                                                                  include "mmucfg.inc"
+                      ; ##############################################################################
+                      ; File: mmucfg.inc
+                      ; Desc: Memory management unit and cfg module addresses and consts
+                      ; ##############################################################################
+                      
+                                                                      if              !__MMUCFG_INC__
+                      __MMUCFG_INC__                  equ     1
+                      
+                      ; ##############################################################################
+                      ; Addresses
+                      ; ##############################################################################
+                      
+                      MMUCFG_PAGE_A                   equ             $DF80                   ; 0000 - 3FFF
+                      MMUCFG_PAGE_B                   equ             $DF81                   ; 4000 - 7FFF
+                      MMUCFG_PAGE_C                   equ             $DF82                   ; 8000 - BFFF
+                      MMUCFG_CTRL                             equ             $DF83
+                      
+                      ; ##############################################################################
+                      ; Constants
+                      ; ##############################################################################
+                      
+                      MMUCFG_FIXED_PAGE               equ             $1F                             ; Fixed/shadow RAM page
+                      
+                                                                      endif                                   ; __MMUCFG_INC__
+                      
+F01F                  mmucfg_init:
+F01F 39                                                               rts
+                                                                      
+F020                                                                  include "monitor.asm" 
+                      ; ##############################################################################
+                      ; File: monitor.asm
+                      ; Desc: ROM monitor implementation
+                      ; ##############################################################################
+                      
+F020                  monitor_main:
+F020 20FE                                                             bra             *                               ; Catch fire
+F022                  reset:
+F022 1A50                                                             orcc    #%01010000              ; Mask IRQ/FIRQ
+F024 10CEC200                                                         lds             #sysram_ss_top  ; System stack in fixed ram
+F028 CEC400                                                           ldu             #sysram_us_top  ; User stack in fixed ram
+F02B BDF01F                                                           jsr             mmucfg_init             ; Init mem map and board cfg
+F02E BDF000                                                           jsr             ptm_init                ; Init timer
+F031 BDF01D                                                           jsr             acia_init               ; Init uart
+F034 BDF01E                                                           jsr             pia_init                ; Init parallel ports
+F037 1CAF                                                             andcc   #%10101111              ; Unmask IRQ/FIRQ
+F039                  main:
+F039 7EF020                                                           jmp             monitor_main    ; Start the rom monitor!
+                      
+F03C                                                                  include "vectors.asm"
+                      ; ##############################################################################
+                      ; File: vectors.asm
+                      ; Desc: Vector service implementation
+                      ; ##############################################################################
+                      
+F03C                                                                  include "vectors.inc"
+                      ; ##############################################################################
+                      ; File: vectors.inc
+                      ; Desc: Vector service addresses and consts
+                      ; ##############################################################################
+                      
+                                                                      if              !__VECTORS_INC__
+                      __VECTORS_INC__                 equ     1
+                      
+                      ; ##############################################################################
+                      ; Addresses
+                      ; ##############################################################################
+                      
+                      VEC_RESERVED                    equ             $FFF0
+                      VEC_SWI3                                equ             $FFF2
+                      VEC_SWI2                                equ             $FFF4
+                      VEC_FIRQ                                equ             $FFF6
+                      VEC_IRQ                                 equ             $FFF8
+                      VEC_SWI                                 equ             $FFFA
+                      VEC_NMI                                 equ             $FFFC
+                      VEC_RESET                               equ             $FFFE
+                      
+                      
+                                                                      endif                                   ; __VECTORS_INC__
+                      
+F03C                  isr_reserved:
+F03C                  isr_swi3:
+F03C                  isr_swi2:
+F03C                  isr_firq:
+F03C                  isr_irq:
+F03C                  isr_swi:
+F03C                  isr_nmi:
+F03C 3B                                                               rti
+                                                                      
+FFF0                                                                  org             VEC_RESERVED
+FFF0 F03C                                                             fdb             isr_reserved
+                      
+FFF2                                                                  org             VEC_SWI3
+FFF2 F03C                                                             fdb             isr_swi3
+                      
+FFF4                                                                  org             VEC_SWI2
+FFF4 F03C                                                             fdb             isr_swi2
+                      
+FFF6                                                                  org             VEC_FIRQ
+FFF6 F03C                                                             fdb             isr_firq
+                      
+FFF8                                                                  org             VEC_IRQ
+FFF8 F03C                                                             fdb             isr_irq
+                      
+FFFA                                                                  org             VEC_SWI
+FFFA F03C                                                             fdb             isr_swi
+                      
+FFFC                                                                  org             VEC_NMI
+FFFC F03C                                                             fdb             isr_nmi
+                      
+FFFE                                                                  org             VEC_RESET
+FFFE F022                                                             fdb             reset
+                      
+                                                                      
