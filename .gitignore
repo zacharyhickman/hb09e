@@ -8,3 +8,6 @@
 quartus/db/
 quartus/incremental_db/ 
 quartus/out/
+
+# Assembler outputs
+monitor/build/
