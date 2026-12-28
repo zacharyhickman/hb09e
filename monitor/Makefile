@@ -10,6 +10,7 @@ BIN := $(TARGET).bin
 HEX := $(TARGET).hex
 LST := $(TARGET).lst
 SYM := $(TARGET).sym
+EXP := $(TARGET).exp
 
 ASMFLAGS := -9 -v
 
@@ -21,7 +22,7 @@ all: $(BIN) $(LST)
 
 $(BIN) $(LST)&: $(SRCS) $(INCS)
 	mkdir -p build
-	cd src && $(ASM) $(ASMFLAGS) --bin -o ../build/$(BIN) -l ../build/$(LST) -E ../build/$(SYM) $(ENTRY)
+	cd src && $(ASM) $(ASMFLAGS) --bin -o ../build/$(BIN) -l ../build/$(LST) -s ../build/$(SYM) -E ../build/$(EXP) $(ENTRY)
 
 hex: $(SRCS) $(INCS)
 	cd src && $(ASM) $(ASMFLAGS) --hex -o build/$(HEX) $(ENTRY)

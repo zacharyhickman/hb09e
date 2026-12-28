@@ -24,7 +24,7 @@ PAGE_C_END				equ		PAGE_C_START + PAGE_C_SIZE
 ; Fixed ram
 SYSRAM_START			equ		$C000
 SYSRAM_SIZE				equ		$1E00
-SYSRAM_END				equ		RAM_START + RAM_SIZE
+SYSRAM_END				equ		SYSRAM_START + SYSRAM_SIZE
 
 ; On-board device space
 DEV_IO_START			equ		$DE00
