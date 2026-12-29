@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module config_perif (
 	sysrst,
 	sysclk,

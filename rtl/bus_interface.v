@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module bus_interface (
 	sysclk,
 	ste_acc,

@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module addr_decode (
 	wr_protect_a,
 	wr_protect_b,

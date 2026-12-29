@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module quad_clk_gen (
 	sysclk,
 	stretch_e,

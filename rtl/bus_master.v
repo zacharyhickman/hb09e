@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module bus_master (
 	sysclk,
 	clk_e,

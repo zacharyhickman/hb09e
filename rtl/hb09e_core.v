@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 // module: hb09e_core
 // author: zhickman
 module hb09e_core (
