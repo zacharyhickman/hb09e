@@ -50,8 +50,14 @@ always @(posedge sysclk) begin
 		3'b010: begin
 			if (!clk_e) clk_q <= 1'b1;
 		end
-		3'b100:	clk_e <= 1'b1;
-		3'b110:	clk_q <= 1'b0;
+		3'b100: begin
+			clk_e <= 1'b1;
+		end
+		3'b110:	begin
+			clk_q <= 1'b0;
+		end
+		default:
+			;
 	endcase
 end
 

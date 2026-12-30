@@ -75,7 +75,7 @@ initial begin
 	adrstb = 1'b0;
 	datstb_out = 1'b0;
 	bus_err = 1'b0;
-	cnt_timeout = 3'd0;
+	cnt_timeout = 4'd0;
 end
 
 always @(posedge sysclk or posedge sysrst) begin
@@ -86,7 +86,7 @@ always @(posedge sysclk or posedge sysrst) begin
 		adrstb = 1'b0;
 		datstb_out = 1'b0;
 		bus_err = 1'b0;
-		cnt_timeout = 3'd0;
+		cnt_timeout = 4'd0;
 	end else begin
 		if (!datstb) begin
 			cnt_timeout <= 4'd0;

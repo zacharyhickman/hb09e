@@ -85,7 +85,7 @@ always @(*) begin
 	ext_addr = 6'd0;
 
 	if (cpu_state_run | cpu_state_int_rst) begin
-		if (cpu_addr >= 16'h0000 && cpu_addr <= 16'h3FFF) begin
+		if (cpu_addr <= 16'h3FFF) begin
 			ram_cs = ~page_addr_a[20] & (cpu_r_w_n | ~wr_protect_a);
 			ste_mem_en = page_addr_a[20] & (cpu_r_w_n | ~wr_protect_a);
 			ext_addr = page_addr_a[19:14];
@@ -110,7 +110,7 @@ always @(*) begin
 			cfg_cs = 1'b1; // 128B
 		end else if (cpu_addr >= 16'hE000 && cpu_addr <= 16'hEFFF) begin
 			ste_io_en = 1'b1; // 4KB
-		end else if (cpu_addr >= 16'hF000 && cpu_addr <= 16'hFFFF) begin
+		end else if (cpu_addr >= 16'hF000) begin
 			// 4KB
 			rom_cs = cpu_r_w_n & ~rom_shadow;
 			ram_cs = ~cpu_r_w_n | rom_shadow;
