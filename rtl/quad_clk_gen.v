@@ -30,7 +30,10 @@ reg [2:0] cnt;
 
 // Behavioral
 initial begin
-	cnt = 3'b000;
+	clk_e = 1'd0;
+	clk_e_raw = 1'd0;
+	clk_q = 1'd0;
+	cnt = 3'd0;
 end
 
 always @(posedge sysclk) begin

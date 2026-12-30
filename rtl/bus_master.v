@@ -67,6 +67,15 @@ reg bus_err;
 reg [3:0] cnt_timeout;
 
 // Behavioral
+initial begin
+	stretch_e = 1'd0;
+	ste_be = 1'd0;
+	adrstb = 1'd0;
+	datstb_out = 1'd0;
+	bus_err = 1'd0;
+	cnt_timeout = 3'd0;
+end
+
 always @(posedge sysclk) begin
 	if (!datstb) begin
 		cnt_timeout <= 4'd0;

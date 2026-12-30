@@ -45,6 +45,11 @@ reg cpu_reset;
 reg cpu_rd;
 
 // Behavioral
+initial begin
+	cpu_reset = 1'd0;
+	cpu_rd = 1'd0;
+end
+
 always @(posedge sysclk or posedge sysrst) begin
 	if (sysrst) begin
 		cpu_reset <= 1'b1;

@@ -52,6 +52,17 @@ reg rom_shadow;
 reg [7:0] data_rd;
 
 // Behavioral
+initial begin
+	page_addr_a = 7'd0;
+	page_addr_b = 7'd0;
+	page_addr_c = 7'd0;
+	wr_protect_a = 1'd0;
+	wr_protect_b = 1'd0;
+	wr_protect_c = 1'd0;
+	rom_shadow = 1'd0;
+	data_rd = 8'd0;
+end
+
 always @(posedge sysclk or posedge sysrst) begin
 	if (sysrst) begin
 		page_addr_a <= 7'd0;
