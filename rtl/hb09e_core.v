@@ -199,6 +199,7 @@ bus_arbiter bus_arbiter_inst (
 );
 
 bus_master bus_master_inst (
+	.sysrst(sysrst), // input
 	.sysclk(sysclk), // input
 	.clk_e(clk_e), // input
 	.clk_q(clk_q), // input
@@ -224,6 +225,7 @@ bus_master bus_master_inst (
 );
 
 quad_clk_gen quad_clk_gen_inst (
+	.sysrst(sysrst), // input
 	.sysclk(sysclk), // input
 	.stretch_e(stretch_e), // input
 	.clk_e(clk_e), // output

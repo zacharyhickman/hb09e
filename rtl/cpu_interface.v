@@ -53,6 +53,7 @@ end
 always @(posedge sysclk or posedge sysrst) begin
 	if (sysrst) begin
 		cpu_reset <= 1'b1;
+		cpu_rd <= 1'b0;
 	end else begin
 		cpu_reset <= 1'b0;
 	end

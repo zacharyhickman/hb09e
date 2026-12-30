@@ -54,9 +54,9 @@ reg [1:0] datstb_sync;
 
 // Behavioral
 initial begin
-	arb_en = 1'd0;
-	busak0 = 1'd0;
-	busak1 = 1'd0;
+	arb_en = 1'b0;
+	busak0 = 1'b0;
+	busak1 = 1'b0;
 	busrq0_sync = 2'd0;
 	busrq1_sync = 2'd0;
 	datack_sync = 2'd0;
@@ -67,6 +67,8 @@ end
 always @(posedge sysclk or posedge sysrst) begin
 	if (sysrst) begin
 		arb_en <= 1'b0;
+		busak0 <= 1'b0;
+		busak1 <= 1'b0;
 	end else begin
 		arb_en <= 1'b1;
 	end

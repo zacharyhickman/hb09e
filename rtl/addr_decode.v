@@ -62,14 +62,14 @@ reg [19:14] ext_addr;
 
 // Behavioral
 initial begin
-	acia_cs = 1'd0;
-	cfg_cs = 1'd0;
-	pia_cs = 1'd0;
-	ram_cs = 1'd0;
-	rom_cs = 1'd0;
-	tmr_cs = 1'd0;
-	ste_mem_en = 1'd0;
-	ste_io_en = 1'd0;
+	acia_cs = 1'b0;
+	cfg_cs = 1'b0;
+	pia_cs = 1'b0;
+	ram_cs = 1'b0;
+	rom_cs = 1'b0;
+	tmr_cs = 1'b0;
+	ste_mem_en = 1'b0;
+	ste_io_en = 1'b0;
 	ext_addr = 6'd0;
 end
 
@@ -82,7 +82,7 @@ always @(*) begin
 	tmr_cs = 1'b0;
 	ste_mem_en = 1'b0;
 	ste_io_en = 1'b0;
-	ext_addr = 6'b000000;
+	ext_addr = 6'd0;
 
 	if (cpu_state_run | cpu_state_int_rst) begin
 		if (cpu_addr >= 16'h0000 && cpu_addr <= 16'h3FFF) begin

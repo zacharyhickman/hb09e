@@ -1,6 +1,7 @@
 `timescale 1ns/1ps
 
 module bus_master (
+	sysrst,
 	sysclk,
 	clk_e,
 	clk_q,
@@ -26,6 +27,7 @@ module bus_master (
 );
 
 // Inputs
+input sysrst;
 input sysclk;
 input clk_e;
 input clk_q;
@@ -68,46 +70,56 @@ reg [3:0] cnt_timeout;
 
 // Behavioral
 initial begin
-	stretch_e = 1'd0;
-	ste_be = 1'd0;
-	adrstb = 1'd0;
-	datstb_out = 1'd0;
-	bus_err = 1'd0;
+	stretch_e = 1'b0;
+	ste_be = 1'b0;
+	adrstb = 1'b0;
+	datstb_out = 1'b0;
+	bus_err = 1'b0;
 	cnt_timeout = 3'd0;
 end
 
-always @(posedge sysclk) begin
-	if (!datstb) begin
-		cnt_timeout <= 4'd0;
-	end else if (quadrature_start & ~(datack | tfrerr | timeout)) begin
-		cnt_timeout <= cnt_timeout + 4'd1;
-	end
-
-	if (quadrature_start & ~stretch_e) begin
+always @(posedge sysclk or posedge sysrst) begin
+	if (sysrst) begin
 		stretch_e <= 1'b0;
-		ste_be <= 1'b0;
-		ste_be_dly <= 1'b0;
-		adrstb <= 1'b0;
-		datstb_out <= 1'b0;
+		ste_be = 1'b0;
+		ste_be_dly = 1'b0;
+		adrstb = 1'b0;
+		datstb_out = 1'b0;
+		bus_err = 1'b0;
+		cnt_timeout = 3'd0;
 	end else begin
-		if (start) begin
-			stretch_e <= 1'b1;
-		end else if (datstb & ack) begin
-			stretch_e <= 1'b0;
+		if (!datstb) begin
+			cnt_timeout <= 4'd0;
+		end else if (quadrature_start & ~(datack | tfrerr | timeout)) begin
+			cnt_timeout <= cnt_timeout + 4'd1;
 		end
 
-		ste_be <= (ste_be | start) & ~cpu_state_bus_halt;
-		// Setup issue on address to ADRSTB; need greater than 35ns so delay it a sysclk
-		// cycle (62.5ns).
-		ste_be_dly <= ste_be;
-		adrstb <= ste_be_dly;
-		datstb_out <= ste_be & adrstb & (cpu_r_w_n | ~clk_q);
-	end
+		if (quadrature_start & ~stretch_e) begin
+			stretch_e <= 1'b0;
+			ste_be <= 1'b0;
+			ste_be_dly <= 1'b0;
+			adrstb <= 1'b0;
+			datstb_out <= 1'b0;
+		end else begin
+			if (start) begin
+				stretch_e <= 1'b1;
+			end else if (datstb & ack) begin
+				stretch_e <= 1'b0;
+			end
 
-	if (cpu_state_int_rst) begin
-		bus_err <= 1'b0;
-	end else if (datstb & ack & stretch_e) begin
-		bus_err <= tfrerr | timeout;
+			ste_be <= (ste_be | start) & ~cpu_state_bus_halt;
+			// Setup issue on address to ADRSTB; need greater than 35ns so delay it a sysclk
+			// cycle (62.5ns).
+			ste_be_dly <= ste_be;
+			adrstb <= ste_be_dly;
+			datstb_out <= ste_be & adrstb & (cpu_r_w_n | ~clk_q);
+		end
+
+		if (cpu_state_int_rst) begin
+			bus_err <= 1'b0;
+		end else if (datstb & ack & stretch_e) begin
+			bus_err <= tfrerr | timeout;
+		end
 	end
 end
 

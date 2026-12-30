@@ -56,10 +56,10 @@ initial begin
 	page_addr_a = 7'd0;
 	page_addr_b = 7'd0;
 	page_addr_c = 7'd0;
-	wr_protect_a = 1'd0;
-	wr_protect_b = 1'd0;
-	wr_protect_c = 1'd0;
-	rom_shadow = 1'd0;
+	wr_protect_a = 1'b0;
+	wr_protect_b = 1'b0;
+	wr_protect_c = 1'b0;
+	rom_shadow = 1'b0;
 	data_rd = 8'd0;
 end
 
@@ -72,6 +72,7 @@ always @(posedge sysclk or posedge sysrst) begin
 		wr_protect_b <= 1'b0;
 		wr_protect_c <= 1'b0;
 		rom_shadow <= 1'b0;
+		data_rd <= 8'd0;
 	end else begin
 		if (wr & cfg_cs) begin
 			case ({cpu_a1, cpu_a0})
