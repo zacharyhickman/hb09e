@@ -69,21 +69,24 @@ always @(posedge sysclk or posedge sysrst) begin
 		arb_en <= 1'b0;
 		busak0 <= 1'b0;
 		busak1 <= 1'b0;
+		busrq0_sync <= 2'd0;
+		busrq1_sync <= 2'd0;
+		datack_sync <= 2'd0;
+		tfrerr_sync <= 2'd0;
+		datstb_sync <= 2'd0;
 	end else begin
 		arb_en <= 1'b1;
+
+		// 2-stage sync to prevent async signal funny business on sysclk edges.
+		busrq0_sync <= {busrq0_sync[0], busrq0_presync};
+		busrq1_sync <= {busrq1_sync[0], busrq1_presync};
+		datack_sync <= {datack_sync[0], datack_presync};
+		tfrerr_sync <= {tfrerr_sync[0], tfrerr_presync};
+		datstb_sync <= {datstb_sync[0], datstb_presync};
+
+		busak0 <= busrq0_sync[1] & (busak0 | (cpu_state_bus_halt & ~busak1));
+		busak1 <= busrq1_sync[1] & (busak1 | (cpu_state_bus_halt & ~busak0 & ~busrq0_sync[1]));
 	end
-end
-
-always @(posedge sysclk) begin
-	// 2-stage sync to prevent async signal funny business on sysclk edges.
-	busrq0_sync <= {busrq0_sync[0], busrq0_presync};
-	busrq1_sync <= {busrq1_sync[0], busrq1_presync};
-	datack_sync <= {datack_sync[0], datack_presync};
-	tfrerr_sync <= {tfrerr_sync[0], tfrerr_presync};
-	datstb_sync <= {datstb_sync[0], datstb_presync};
-
-	busak0 <= busrq0_sync[1] & (busak0 | (cpu_state_bus_halt & ~busak1));
-	busak1 <= busrq1_sync[1] & (busak1 | (cpu_state_bus_halt & ~busak0 & ~busrq0_sync[1]));
 end
 
 // Assignments

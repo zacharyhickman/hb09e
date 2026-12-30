@@ -56,14 +56,12 @@ always @(posedge sysclk or posedge sysrst) begin
 		cpu_rd <= 1'b0;
 	end else begin
 		cpu_reset <= 1'b0;
-	end
-end
 
-always @(posedge sysclk) begin
-	// Need to account for annoying prop delay from E/Q/E_RAW going through 
-	// 74HCT125, which fucks with the read margins. Delay is 62.5ns, or
-	// 1 cycle sysclk.
-	cpu_rd <= ~cpu_ba & cpu_r_w_n & clk_e;
+		// Need to account for annoying prop delay from E/Q/E_RAW going through 
+		// 74HCT125, which fucks with the read margins. Delay is 62.5ns, or
+		// 1 cycle sysclk.
+		cpu_rd <= ~cpu_ba & cpu_r_w_n & clk_e;
+	end
 end
 
 // Assignments

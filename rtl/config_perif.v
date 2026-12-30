@@ -72,7 +72,6 @@ always @(posedge sysclk or posedge sysrst) begin
 		wr_protect_b <= 1'b0;
 		wr_protect_c <= 1'b0;
 		rom_shadow <= 1'b0;
-		data_rd <= 8'd0;
 	end else begin
 		if (wr & cfg_cs) begin
 			case ({cpu_a1, cpu_a0})
