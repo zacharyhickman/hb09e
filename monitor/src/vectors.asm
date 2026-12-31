@@ -9,7 +9,6 @@ isr_reserved:
 isr_swi3:
 isr_swi2:
 isr_firq:
-isr_irq:
 isr_swi:
 isr_nmi:
 						rti
@@ -27,7 +26,7 @@ isr_nmi:
 						fdb		isr_firq
 
 						org		VEC_IRQ
-						fdb		isr_irq
+						fdb		int_irq_isr				; in int_req.asm
 
 						org		VEC_SWI
 						fdb		isr_swi

@@ -1,10 +1,10 @@
 ; ##############################################################################
-; File: sysram.inc
+; File: sys_d.inc
 ; Desc: Fixed system ram addresses and consts
 ; ##############################################################################
 
-						if 		!__SYSRAM_INC__
-__SYSRAM_INC__			equ 	1
+						if 		!__SYS_D_INC__
+__SYS_D_INC__			equ 	1
 
 ; ##############################################################################
 ; Addresses
@@ -14,6 +14,7 @@ __SYSRAM_INC__			equ 	1
 ; Consts
 ; ##############################################################################
 
-SYSRAM_STACK_SIZE		equ		512
+SYS_D_STACK_SIZE		equ		512
+SYS_D_DP_SIZE			equ		256
 
-						endif					; __SYSRAM_INC__
+						endif					; __SYS_DATA_INC__
